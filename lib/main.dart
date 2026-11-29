@@ -919,6 +919,9 @@ class _VaultScreenState extends State<VaultScreen> {
       ThemeMode.light => Icons.light_mode_outlined,
       ThemeMode.dark => Icons.dark_mode_outlined,
     };
+    final themeLabel = widget.themeMode == ThemeMode.dark
+        ? 'Theme: AMOLED dark'
+        : 'Theme: ${widget.themeMode.name}';
     return PopScope(
       canPop: openFile == null && path.length < 2,
       onPopInvokedWithResult: (didPop, result) {
@@ -983,7 +986,7 @@ class _VaultScreenState extends State<VaultScreen> {
           actions: [
             if (!hasNavigation)
               IconButton(
-                tooltip: 'Theme: ${widget.themeMode.name}',
+                tooltip: themeLabel,
                 icon: Icon(themeIcon),
                 onPressed: _cycleTheme,
               ),
@@ -1066,7 +1069,7 @@ class _VaultScreenState extends State<VaultScreen> {
                   _menuOption(
                     'theme',
                     Icons.brightness_auto_outlined,
-                    'Theme: ${widget.themeMode.name}',
+                    themeLabel,
                   ),
                   if (_signedIn)
                     _menuOption('logout', Icons.logout, 'Sign out')

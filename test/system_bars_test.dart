@@ -119,7 +119,7 @@ void main() {
     }
   });
 
-  testWidgets('Both bars follow system changes and explicit app theme', (
+  testWidgets('AMOLED surfaces and bars follow system and explicit themes', (
     tester,
   ) async {
     mockSignedOutGoogleAccount(tester);
@@ -132,30 +132,38 @@ void main() {
     await tester.pumpWidget(const JsonNotebookApp());
     await tester.pumpAndSettle();
 
-    void expectBars(Brightness icons) {
+    void expectTheme(Color background, Brightness icons) {
       final style = SystemChrome.latestStyle!;
       final theme = Theme.of(tester.element(find.byType(VaultScreen)));
+      expect(theme.scaffoldBackgroundColor, background);
+      expect(theme.appBarTheme.backgroundColor, background);
+      expect(
+        theme.colorScheme.surface,
+        icons == Brightness.light ? Colors.black : Colors.white,
+      );
       expect(style.statusBarColor, Colors.transparent);
       expect(style.systemStatusBarContrastEnforced, isFalse);
       expect(style.statusBarIconBrightness, icons);
-      expect(style.systemNavigationBarColor, theme.scaffoldBackgroundColor);
+      expect(style.systemNavigationBarColor, background);
       expect(style.systemNavigationBarContrastEnforced, isFalse);
       expect(style.systemNavigationBarIconBrightness, icons);
     }
 
-    expectBars(Brightness.dark);
+    const lightBackground = Color(0xfff5f6fa);
+    expectTheme(lightBackground, Brightness.dark);
     platform.platformBrightnessTestValue = Brightness.dark;
     await tester.pumpAndSettle();
-    expectBars(Brightness.light);
+    expectTheme(Colors.black, Brightness.light);
 
     final screen = tester.widget<VaultScreen>(find.byType(VaultScreen));
     screen.onTheme(ThemeMode.light);
     await tester.pumpAndSettle();
-    expectBars(Brightness.dark);
+    expectTheme(lightBackground, Brightness.dark);
     platform.platformBrightnessTestValue = Brightness.light;
     screen.onTheme(ThemeMode.dark);
     await tester.pumpAndSettle();
-    expectBars(Brightness.light);
+    expectTheme(Colors.black, Brightness.light);
+    expect(find.byTooltip('Theme: AMOLED dark'), findsOneWidget);
   });
 
   test('Android launch and normal themes match system bars to device mode', () {
@@ -167,6 +175,14 @@ void main() {
         final style = RegExp('<style name="$name"[\\s\\S]*?</style>')
             .firstMatch(xml)!
             .group(0)!;
+        if (lightIcons) {
+          expect(
+            style,
+            contains(
+              '<item name="android:windowBackground">@android:color/black</item>',
+            ),
+          );
+        }
         for (final bar in ['StatusBar', 'NavigationBar']) {
           final color = '${bar[0].toLowerCase()}${bar.substring(1)}Color';
           expect(
