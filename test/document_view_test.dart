@@ -254,6 +254,46 @@ void main() {
     expect(find.byTooltip('Options for Child'), findsOneWidget);
   });
 
+  testWidgets('Branch rows offer an inline add that creates a child entry', (
+    tester,
+  ) async {
+    var doc = JsonDocument.parse(
+      '{"Group":{"Child":"value"},"Leaf":"plain","Empty":""}',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, update) => JsonDocumentView(
+              document: doc,
+              onSave: (next) async {
+                update(() => doc = next);
+                return true;
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // Only object branches (those holding child entries) expose inline add;
+    // leaf values, including empty strings, do not.
+    expect(find.byTooltip('Add to Group'), findsOneWidget);
+    expect(find.byTooltip('Add to Leaf'), findsNothing);
+    expect(find.byTooltip('Add to Empty'), findsNothing);
+    await tester.tap(find.byTooltip('Add to Group'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('json-key-input')), 'New');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(doc.data, {
+      'Group': {'Child': 'value', 'New': ''},
+      'Leaf': 'plain',
+      'Empty': '',
+    });
+    expect(find.text('New'), findsOneWidget);
+  });
+
   testWidgets('The single Add promotes empty string to nested key', (
     tester,
   ) async {

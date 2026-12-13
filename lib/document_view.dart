@@ -791,6 +791,19 @@ class JsonDocumentViewState extends State<JsonDocumentView> {
                             size: 20,
                           ),
                         ),
+                      if (isObject)
+                        IconButton(
+                          tooltip: 'Add to $label',
+                          icon: const Icon(Icons.add),
+                          onPressed: !busy && draggingId == null
+                              ? () => add(path)
+                              : null,
+                          constraints: const BoxConstraints(
+                            minWidth: 40,
+                            minHeight: 48,
+                          ),
+                          padding: EdgeInsets.zero,
+                        ),
                       PopupMenuButton<String>(
                         tooltip: 'Options for $label',
                         enabled: !busy && draggingId == null,
